@@ -226,59 +226,91 @@ export function playRotorConfirm(): void {
 }
 
 /**
- * Fallout 3 Pip-Boy "open project" cue: a short, warm electronic blip —
- * the device opening a data entry. Not a mechanical door; the Pip-Boy
- * buzzes once to signal it has loaded something. ~0.15 s, quiet by design.
+ * Fallout 3 Pip-Boy "open data" blip: the device opening a project or
+ * data entry. Distinct from the screen button click — warmer, a touch
+ * more "electronic". Falls in the same frequency window as the screen
+ * click but with a rounded attack so it feels like a system beep, not a
+ * mechanical press. ~0.18 s.
  */
 export function playVaultOpen(): void {
   const sfx = beginSfx();
   if (!sfx) return;
   const { ctx, now } = sfx;
 
-  // 1. Quick rising tone (the "blip" character): sine climbing 400→900 Hz
-  //    with fast decay — the classic Pip-Boy selection blip, slightly
-  //    lower and warmer than the screen-click.
+  // 1. Rounded electronic tone (the "blip"): sine climbing 350→820 Hz
+  //    with a fast, rounded peak — warmer than the screen-click.
   const blip = ctx.createOscillator();
-  const blipGain = ctx.createGain();
   blip.type = 'sine';
-  blip.frequency.setValueAtTime(400, now);
-  blip.frequency.exponentialRampToValueAtTime(900, now + 0.04);
-  blip.frequency.exponentialRampToValueAtTime(500, now + 0.12);
+  blip.frequency.setValueAtTime(350, now);
+  blip.frequency.exponentialRampToValueAtTime(820, now + 0.04);
+  blip.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+  const blipGain = ctx.createGain();
   blipGain.gain.setValueAtTime(0.0001, now);
-  blipGain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
-  blipGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+  blipGain.gain.exponentialRampToValueAtTime(0.08, now + 0.015);
+  blipGain.gain.setValueAtTime(0.08, now + 0.03);
+  blipGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
   blip.connect(blipGain);
   blip.start(now);
-  blip.stop(now + 0.16);
+  blip.stop(now + 0.2);
 
-  // 2. A short noise click (contact snap) to give it body.
-  const snap = snapNoise(ctx, now, 0.025, 2200, 0.1, 22);
+  // 2. Quiet noise contact (very short, low-passed).
+  const snap = snapNoise(ctx, now, 0.03, 1600, 0.06, 24);
+
+  // 3. A subtle low "body" tone (~140 Hz) that gives the blip weight.
+  const body = ctx.createOscillator();
+  body.type = 'sine';
+  body.frequency.setValueAtTime(140, now);
+  const bodyGain = ctx.createGain();
+  bodyGain.gain.setValueAtTime(0.0001, now);
+  bodyGain.gain.exponentialRampToValueAtTime(0.06, now + 0.01);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+  body.connect(bodyGain);
+  body.start(now);
+  body.stop(now + 0.13);
+
   const master = ctx.createGain();
-  master.gain.value = 0.6;
+  master.gain.value = 0.65;
   blipGain.connect(master);
   snap.connect(master);
+  bodyGain.connect(master);
   const bus = pipboyBus(ctx, ctx.createGain());
   master.connect(bus);
   bus.connect(ctx.destination);
 }
 
 /**
- * Pip-Boy screen button press: a warm, crisp metallic click — like pressing
- * a Pip-Boy membrane button. Fallout 3 character: a short ~3 kHz snap (the
- * contact) plus a 2.4 kHz housing ring, both run through the shared
- * lowpass so it sits warm, never harsh. ~50 ms, quiet by design.
+ * Pip-Boy screen button press: a warm, rounded membrane click — like
+ * pressing a physical rubber button on the device. Fallout 3 character:
+ * a short ~1.8 kHz snap (the contact) plus a quiet 1.1 kHz housing
+ * ring, plus a faint low "thunk" for body. All run through the shared
+ * lowpass so it stays warm. ~60 ms, quiet by design.
  */
 export function playScreenClick(): void {
   const sfx = beginSfx();
   if (!sfx) return;
   const { ctx, now } = sfx;
 
-  const snap = snapNoise(ctx, now, 0.04, 3000, 0.1, 30);
-  const ring = metalPing(ctx, now, 2400, 2.1, 0.06, 0.06);
+  const snap = snapNoise(ctx, now, 0.035, 1800, 0.08, 28);
+  const ring = metalPing(ctx, now, 1100, 2.4, 0.08, 0.05);
+
+  // Low "thunk" (membrane body) — short sine drop.
+  const thunk = ctx.createOscillator();
+  thunk.type = 'sine';
+  thunk.frequency.setValueAtTime(260, now);
+  thunk.frequency.exponentialRampToValueAtTime(100, now + 0.05);
+  const thunkGain = ctx.createGain();
+  thunkGain.gain.setValueAtTime(0.0001, now);
+  thunkGain.gain.exponentialRampToValueAtTime(0.07, now + 0.006);
+  thunkGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+  thunk.connect(thunkGain);
+  thunk.start(now);
+  thunk.stop(now + 0.07);
+
   const master = ctx.createGain();
   master.gain.value = 0.75;
   snap.connect(master);
   ring.connect(master);
+  thunkGain.connect(master);
   const bus = pipboyBus(ctx, ctx.createGain());
   master.connect(bus);
   bus.connect(ctx.destination);
