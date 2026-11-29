@@ -8,13 +8,7 @@ export default defineConfig({
   },
   expect: {
     toHaveScreenshot: {
-      // The device is built over a 4K raster master; font antialiasing at
-      // ~1536px width can legitimately shift a few pixels. 0.05 keeps
-      // genuine regressions failing without tripping on raster noise.
       maxDiffPixelRatio: 0.05,
-      // Finalise CSS animations/transitions before the capture instead of
-      // freezing them mid-flight. Several previews and the reveal/settle
-      // transitions are time-dependent, which made captures non-deterministic.
       animations: 'disabled',
     },
   },
@@ -25,4 +19,13 @@ export default defineConfig({
     },
   ],
   outputDir: 'e2e/test-results',
+  // In CI: serve the built dist/ on a local port so smoke tests have
+  // something to hit. Visual tests (local dev) ignore this because
+  // they use the dev server on the same port.
+  webServer: {
+    command: 'npx -y serve dist -l 4322 --no-clipboard',
+    url: 'http://localhost:4322',
+    reuseExistingServer: true,
+    timeout: 120000,
+  },
 });

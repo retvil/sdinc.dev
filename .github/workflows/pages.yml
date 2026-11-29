@@ -31,14 +31,9 @@ permissions:
 
 jobs:
   check:
-    # Runs typecheck + unit tests before any build/deploy. A broken build or
-    # a failing test now BLOCKS the deploy instead of silently shipping.
-    #
-    # Playwright visual regression runs locally only. The `check` job covers
-    # what CI can gate on: npm audit, typecheck, unit tests, and a verify-
-    # build. Visual is the developer's responsibility on their own machine —
-    # it needs reference snapshots and a browser, neither of which are stable
-    # in the default GitHub Actions runner.
+    # Runs typecheck + unit tests + smoke-test before any build/deploy.
+    # A broken build or a failing test now BLOCKS the deploy instead of
+    # silently shipping.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -73,6 +68,12 @@ jobs:
       - name: Unit tests (vitest)
         run: npm run test
 
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Smoke test (Playwright)
+        run: npx playwright test e2e/smoke.spec.ts --reporter=line
+
       - name: Build Astro (verify)
         run: npm run build
 
@@ -91,12 +92,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Type check
-        run: node_modules/.bin/astro check
-
-      - name: Unit tests
-        run: npm run test
-
+      # check job already validated typecheck + unit tests + build.
+      # This job only needs to produce the dist/ artifact for Pages.
       - name: Build Astro
         run: npm run build
 
