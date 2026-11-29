@@ -90,12 +90,12 @@ let sampleLoadPromise: Promise<void> | null = null;
 export function initRealSfx(): void {
   if (sampleLoadPromise) return;
   const names: Record<string, string> = {
-    vaultOpen:    'sfx/vault-open.ogg',
-    screenClick:  'sfx/screen-click.ogg',
-    rotorClick:   'sfx/rotor-click.ogg',
-    rotorConfirm: 'sfx/rotor-confirm.ogg',
-    tabSwitch:    'sfx/tab-switch.ogg',
-    pageEntry:    'sfx/page-entry.ogg',
+    screenClick:  'sfx/screen-click.wav',
+    rotorClick:   'sfx/rotor-click.wav',
+    rotorConfirm: 'sfx/rotor-confirm.wav',
+    tabSwitch:    'sfx/tab-switch.wav',
+    vaultOpen:    'sfx/page-entry.wav',
+    pageEntry:    'sfx/page-entry.wav',
   };
   const ctx = audioContext();
   if (!ctx) return;
