@@ -226,81 +226,40 @@ export function playRotorConfirm(): void {
 }
 
 /**
- * Vault / project-open rumble: the heavy mechanical "vault door" cue —
- * Fallout 3 Pip-Boy character for opening a data section. ~0.95 s:
- *   1. a sub-bass thump (the lock disengaging),
- *   2. a long brown-noise grind through a descending lowpass (the door
- *      sliding / hydraulics),
- *   3. a detuned metallic "shutter" sweep (the hatch catching),
- *   4. a final soft metallic "clack" when it seats.
+ * Fallout 3 Pip-Boy "open project" cue: a short, warm electronic blip —
+ * the device opening a data entry. Not a mechanical door; the Pip-Boy
+ * buzzes once to signal it has loaded something. ~0.15 s, quiet by design.
  */
 export function playVaultOpen(): void {
   const sfx = beginSfx();
   if (!sfx) return;
   const { ctx, now } = sfx;
 
-  // 1. Sub-bass thump (the "lock release").
-  const thump = ctx.createOscillator();
-  const thumpGain = ctx.createGain();
-  thump.type = 'sine';
-  thump.frequency.setValueAtTime(70, now);
-  thump.frequency.exponentialRampToValueAtTime(34, now + 0.5);
-  thumpGain.gain.setValueAtTime(0.0001, now);
-  thumpGain.gain.exponentialRampToValueAtTime(0.28, now + 0.04);
-  thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.6);
-  thump.connect(thumpGain).connect(ctx.destination);
-  thump.start(now);
-  thump.stop(now + 0.65);
+  // 1. Quick rising tone (the "blip" character): sine climbing 400→900 Hz
+  //    with fast decay — the classic Pip-Boy selection blip, slightly
+  //    lower and warmer than the screen-click.
+  const blip = ctx.createOscillator();
+  const blipGain = ctx.createGain();
+  blip.type = 'sine';
+  blip.frequency.setValueAtTime(400, now);
+  blip.frequency.exponentialRampToValueAtTime(900, now + 0.04);
+  blip.frequency.exponentialRampToValueAtTime(500, now + 0.12);
+  blipGain.gain.setValueAtTime(0.0001, now);
+  blipGain.gain.exponentialRampToValueAtTime(0.09, now + 0.02);
+  blipGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+  blip.connect(blipGain);
+  blip.start(now);
+  blip.stop(now + 0.16);
 
-  // 2. Door-grinding sweep: brown noise through a descending lowpass.
-  const dur = 0.85;
-  const frames = Math.floor(ctx.sampleRate * dur);
-  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  let lastOut = 0;
-  for (let i = 0; i < frames; i += 1) {
-    const white = Math.random() * 2 - 1;
-    lastOut = (lastOut + 0.02 * white) / 1.02; // brown noise
-    data[i] = lastOut * 3.2;
-  }
-  const noise = ctx.createBufferSource();
-  noise.buffer = buffer;
-  const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(900, now);
-  filter.frequency.exponentialRampToValueAtTime(120, now + dur);
-  filter.Q.value = 4;
-  const noiseGain = ctx.createGain();
-  noiseGain.gain.setValueAtTime(0.0001, now);
-  noiseGain.gain.exponentialRampToValueAtTime(0.16, now + 0.08);
-  noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
-  noise.connect(filter).connect(noiseGain).connect(ctx.destination);
-  noise.start(now);
-  noise.stop(now + dur);
-
-  // 3. Metallic "shutter slide" — a detuned saw blip, very quiet.
-  const slide = ctx.createOscillator();
-  const slideGain = ctx.createGain();
-  slide.type = 'sawtooth';
-  slide.frequency.setValueAtTime(180, now + 0.1);
-  slide.frequency.exponentialRampToValueAtTime(60, now + 0.55);
-  slideGain.gain.setValueAtTime(0.0001, now + 0.1);
-  slideGain.gain.exponentialRampToValueAtTime(0.05, now + 0.16);
-  slideGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.55);
-  slide.connect(slideGain).connect(ctx.destination);
-  slide.start(now + 0.1);
-  slide.stop(now + 0.6);
-
-  // 4. Final "clack" when the door seats (a quiet metallic snap).
-  const clack = snapNoise(ctx, now + 0.6, 0.05, 1400, 0.1, 26);
-  const clackRing = metalPing(ctx, now + 0.6, 520, 2.4, 0.1, 0.07);
-  const clackMaster = ctx.createGain();
-  clackMaster.gain.value = 0.6;
-  clack.connect(clackMaster);
-  clackRing.connect(clackMaster);
-  const clackBus = pipboyBus(ctx, ctx.createGain());
-  clackMaster.connect(clackBus);
-  clackBus.connect(ctx.destination);
+  // 2. A short noise click (contact snap) to give it body.
+  const snap = snapNoise(ctx, now, 0.025, 2200, 0.1, 22);
+  const master = ctx.createGain();
+  master.gain.value = 0.6;
+  blipGain.connect(master);
+  snap.connect(master);
+  const bus = pipboyBus(ctx, ctx.createGain());
+  master.connect(bus);
+  bus.connect(ctx.destination);
 }
 
 /**
