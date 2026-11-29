@@ -19,13 +19,48 @@ import sceneFile from './scene.json';
 import { isMuted, toggleMuted } from './sound';
 
 const REFERENCE_BOUNDS: Bounds = [0, 0, 3840, 2560];
-const scene: SceneFile = parseScene(sceneFile);
+
+/** Lazy, fallback-protected scene parse.
+ *
+ * parseScene is called inside initScene() so a corrupt or missing scene.json
+ * cannot crash the module at import time (which would produce a blank white
+ * screen with no user-facing recovery). If parsing fails, a minimal fallback
+ * scene is returned and the status bar reports the error.
+ */
+let cachedScene: SceneFile | null = null;
+let sceneError: string | null = null;
+
+function initScene(): SceneFile {
+  if (cachedScene) return cachedScene;
+  try {
+    cachedScene = parseScene(sceneFile);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    sceneError = `Scene load error: ${message}`;
+    // Minimal fallback: a single screen node so the device still renders.
+    cachedScene = {
+      version: 'fallback',
+      reference: { width: 3840, height: 2560, asset: '/assets/device/SDINC_reference_4K_conservative.png' },
+      scene: {
+        id: 'screen',
+        name: 'Display',
+        bounds: [1250, 588, 3338, 1942],
+        children: [],
+      },
+    };
+  }
+  return cachedScene;
+}
+
+function getScene(): SceneFile {
+  return cachedScene ?? initScene();
+}
 
 const SECTION_KEYS = ['profile', 'projects', 'contact'] as const;
 const DIRECTION_TREE_IDS = ['node-vision', 'node-llm', 'node-auto', 'node-system'] as const;
 
 function findNode(id: string): SceneNode | undefined {
-  const stack: SceneNode[] = [scene.scene];
+  const stack: SceneNode[] = [getScene().scene];
   while (stack.length > 0) {
     const current = stack.pop() as SceneNode;
     if (current.id === id) return current;
@@ -67,6 +102,14 @@ function createControl(node: SceneNode, className: string, label: string): HTMLB
  * 404-on-CDN-purge window, and no double-fire risk.
  */
 export function mountMaster(container: HTMLElement): void {
+  // Trigger scene.json parse early (before controls mount) so a corrupt
+  // file surfaces as a visible fallback device + status-bar error, not
+  // a blank white screen.
+  initScene();
+  if (sceneError) {
+    const status = document.getElementById('status');
+    if (status) status.textContent = sceneError;
+  }
   const master = document.createElement('img');
   master.id = 'master';
   master.className = 'master';
