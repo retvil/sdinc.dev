@@ -30,6 +30,9 @@ const MODE_VIEWS: Array<{ action: string; view: string; label: string }> = [
 test.describe('glass right-edge alignment (D2)', () => {
   test('content panel right edge does not overrun the glass in every mode', async ({ page }) => {
     await page.goto('/');
+    // Wait for the 6 MB master PNG to fade in so .screen-surface bounds
+    // are measured from the fully rendered device, not an empty frame.
+    await page.waitForFunction(() => document.querySelector('#master.master--loaded'), undefined, { timeout: 10000 });
     await page.waitForTimeout(300);
 
     // Measure the glass plate's right edge once (it is the persistent "panel"

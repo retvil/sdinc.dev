@@ -1,4 +1,5 @@
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 
 // Deployment config.
 //
@@ -24,8 +25,9 @@ import { defineConfig } from 'astro/config';
 // (run after `astro build` in the `build` npm script). It is a no-op empty
 // shell in production anyway, but the route + its JS/CSS bundle are dead
 // public surface; the postbuild script removes only dist/editor/.
+
 export default defineConfig({
   site: 'https://sdinc.dev',
-  integrations: [],
+  integrations: [sitemap()],
   output: 'static',
 });

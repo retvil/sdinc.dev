@@ -76,6 +76,10 @@ export function mountMaster(container: HTMLElement): void {
   // fetches it as soon as it sees the <img>, ahead of lower-priority assets
   // (the hidden screen-surface, face overlays, etc.).
   master.fetchPriority = 'high';
+  // Loading UX: the 6 MB PNG takes time to decode on slow connections.
+  // Start invisible (CSS .master { opacity: 0 }) and fade in once the
+  // image has actually loaded, so the user never sees a blank/flash state.
+  master.addEventListener('load', () => master.classList.add('master--loaded'), { once: true });
   container.append(master);
 }
 

@@ -56,6 +56,14 @@ main {
   height: 100%;
   display: block;
   pointer-events: none;
+  /* Loading state: hidden until the 6 MB PNG decodes, then fades in over
+     0.6 s to avoid a flash of unstyled image. The .master--loaded class is
+     added by renderer.ts mountMaster() on the img onload event. */
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+}
+.master--loaded {
+  opacity: 1;
 }
 
 /* --- interactive controls (transparent hit-areas) --- */

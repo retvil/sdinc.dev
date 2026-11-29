@@ -26,6 +26,9 @@ async function selectAndCapture(
   openDetail = false,
 ) {
   await page.goto('/');
+  // The master PNG is 6 MB; wait for the fade-in to complete before any
+  // screenshot so the baseline captures the fully rendered device.
+  await page.waitForFunction(() => document.querySelector('#master.master--loaded'), undefined, { timeout: 10000 });
   await page.waitForTimeout(300);
   // The baked tab row is persistent chrome; navigate to the projects list.
   await page.locator('.tab-control[data-action="section:projects"]').click({ timeout: 10000 });
