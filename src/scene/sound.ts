@@ -75,8 +75,62 @@ function bindIdleSuspend(): void {
 }
 bindIdleSuspend();
 
-/**
- * Fallout 3 Pip-Boy authentic SFX helpers.
+/* --- Real audio sample support (optional) ---
+   Drop real .ogg files into public/assets/sfx/ with matching names.
+   Call initRealSfx() once (e.g. from index.astro) to preload them.
+   Each play*() checks the cache: if a real sample is loaded, it plays
+   that; otherwise it falls back to the synthesized version. No async in
+   the hot path, no delay on first use — the cache is populated async
+   and the next invocation wins.
+*/
+const sampleCache = new Map<string, AudioBuffer>();
+let sampleLoadPromise: Promise<void> | null = null;
+
+/** Pre-load all real Pip-Boy SFX samples. Safe to call multiple times. */
+export function initRealSfx(): void {
+  if (sampleLoadPromise) return;
+  const names: Record<string, string> = {
+    vaultOpen:    'sfx/vault-open.ogg',
+    screenClick:  'sfx/screen-click.ogg',
+    rotorClick:   'sfx/rotor-click.ogg',
+    rotorConfirm: 'sfx/rotor-confirm.ogg',
+    tabSwitch:    'sfx/tab-switch.ogg',
+    pageEntry:    'sfx/page-entry.ogg',
+  };
+  const ctx = audioContext();
+  if (!ctx) return;
+  // Fetch+decode in background; each play*() checks the cache when it
+  // fires. Missing files are silently skipped — synth stays active.
+  sampleLoadPromise = Promise.all(
+    Object.entries(names).map(async ([key, path]) => {
+      try {
+        const r = await fetch(path);
+        if (!r.ok) return;
+        const ab = await r.arrayBuffer();
+        sampleCache.set(key, await ctx.decodeAudioData(ab));
+      } catch {
+        /* sample absent — synth stays active for this cue */
+      }
+    }),
+  ).catch(() => {});
+}
+
+function playSample(ctx: AudioContext, key: string, gain: number = 0.9): boolean {
+  const buf = sampleCache.get(key);
+  if (!buf) return false;
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const g = ctx.createGain();
+  g.gain.value = gain;
+  src.connect(g);
+  const bus = pipboyBus(ctx, g);
+  bus.connect(ctx.destination);
+  src.start();
+  return true;
+}
+
+/* --- Synthesized SFX helpers ---
+   Fallout 3 Pip-Boy authentic SFX helpers.
  *
  * The reference (Fallout 3 Pip-Boy UI) uses short, crisp, slightly warm
  * mechanical clicks with a metallic "resonant" character — like tapping a
@@ -174,6 +228,7 @@ export function playRotorClick(): void {
   const sfx = beginSfx();
   if (!sfx) return;
   const { ctx, now } = sfx;
+  if (playSample(ctx, 'rotorClick')) return;
 
   const snap = snapNoise(ctx, now, 0.035, 2600, 0.09, 32);
   const ring = metalPing(ctx, now, 1600, 2.3, 0.07, 0.05);
@@ -197,6 +252,7 @@ export function playRotorConfirm(): void {
   const sfx = beginSfx();
   if (!sfx) return;
   const { ctx, now } = sfx;
+  if (playSample(ctx, 'rotorConfirm')) return;
 
   // 1. Low metallic "thock" (the lock seating) — a short sine drop.
   const thock = ctx.createOscillator();
@@ -236,6 +292,7 @@ export function playVaultOpen(): void {
   const sfx = beginSfx();
   if (!sfx) return;
   const { ctx, now } = sfx;
+  if (playSample(ctx, 'vaultOpen')) return;
 
   // 1. Rounded electronic tone (the "blip"): sine climbing 350→820 Hz
   //    with a fast, rounded peak — warmer than the screen-click.
