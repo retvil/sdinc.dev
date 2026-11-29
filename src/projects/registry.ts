@@ -30,7 +30,9 @@ function instance(id: ProjectScreenId): ProjectScreen | null {
     created = factory();
     created.mount(host);
   } catch (error) {
-    console.error(`[registry] failed to mount screen "${id}":`, error);
+    if (import.meta.env.DEV) {
+      console.error(`[registry] failed to mount screen "${id}":`, error);
+    }
     return null;
   }
   instances.set(id, created);

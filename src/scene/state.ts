@@ -260,7 +260,9 @@ export class DeviceState {
       this.status(message);
     } catch (error) {
       if (requestSeq !== this.copyInFlight) return; // a newer request superseded this one
-      console.warn('Clipboard write failed:', error);
+      if (import.meta.env.DEV) {
+        console.warn('Clipboard write failed:', error);
+      }
       const message =
         `Не удалось скопировать. Выделите и скопируйте вручную — ` +
         `${contact.valueNoun}: ${contact.copyValue}`;
@@ -632,7 +634,9 @@ export class DeviceState {
       this.setMode('contact');
       this.status(`Связь. Выбран ${CONTACTS[this.selectedContact].channel}.`);
     } else {
-      console.warn(`Unknown section value: '${value}' — falling back to profile.`);
+      if (import.meta.env.DEV) {
+        console.warn(`Unknown section value: '${value}' — falling back to profile.`);
+      }
       this.setMode('profile');
       this.status('Профиль. Выберите направление.');
     }
