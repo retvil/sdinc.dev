@@ -322,6 +322,29 @@ button {
   border: 0;
 }
 
+/* Skip-link: visually hidden until focused, then appears as a Pip-Boy
+   phosphor-green button that jumps past the device chrome to #main-content. */
+.skip-link {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  padding: 0.6cqw 1.2cqw;
+  background: #0c1f14;
+  color: #a4d7aa;
+  border: 1px solid #4f8f63;
+  font: 1cqw monospace;
+  text-decoration: none;
+  border-radius: 0 0 0.4cqw 0;
+  transform: translateY(-100%);
+  transition: transform 0.15s;
+}
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 2px solid #c3e2a8;
+  outline-offset: 0.3cqw;
+}
+
 /* Elements with shape-following focus frames (circle / rounded frame)
    must not also draw the rectangular outline around the crop bounds.
    The rotor's .dial-control is a cropped circle: the ring is its circular

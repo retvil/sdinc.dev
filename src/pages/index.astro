@@ -40,10 +40,12 @@ const MASTER_PNG = `${BASE}assets/device/SDINC_reference_4K_conservative.png`;
     <link rel="preload" as="image" href={MASTER_PNG} fetchpriority="high" type="image/png" />
   </head>
   <body>
-    <main>
+    <main id="main-content">
+      <!-- Skip-link: hidden until focused, then jumps past device chrome to the
+           live content area. Cost: 1 line of HTML + a few CSS rules. -->
+      <a href="#main-content" class="skip-link">Перейти к содержимому</a>
       <h1 class="sr-only">SDINC — персональная система</h1>
       <DeviceStage />
-      <!-- Interactive layers mount over the master in stacking order -->
       <Display />
       <SectionButtons />
       <RotaryKnob />

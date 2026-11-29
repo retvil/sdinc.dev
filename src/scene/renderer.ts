@@ -455,8 +455,6 @@ export function mountScreenPanels(container: HTMLElement): void {
     item.className = 'project-item';
     item.id = `project-item-${index}`;
     item.dataset.screen = 'projects';
-    item.setAttribute('role', 'option');
-    item.setAttribute('aria-selected', String(index === 0));
     // Icon + title (icon is decorative, aria-hidden)
     const iconSvg = PROJECT_ICONS[project.id] ?? '';
     const titleSpan = document.createElement('span');
