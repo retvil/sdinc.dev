@@ -40,11 +40,14 @@ function beginSfx(): { ctx: AudioContext; now: number } | null {
   return { ctx, now: ctx.currentTime };
 }
 
-let muted = false;
+let muted = true;
 try {
-  muted = localStorage.getItem('sdinc:muted') === '1';
+  const stored = localStorage.getItem('sdinc:muted');
+  // Sound is OFF by default. Only unmute if the user previously
+  // explicitly set it to '0' (on). Absent key = default (off).
+  muted = stored !== '0';
 } catch {
-  /* storage unavailable — default to unmuted, in-memory only */
+  /* storage unavailable — default to muted, in-memory only */
 }
 
 /**
