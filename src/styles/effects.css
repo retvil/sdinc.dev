@@ -277,3 +277,24 @@
 #device .contact-copy {
   font-size: clamp(11px, 0.95cqw, 18px);
 }
+
+/* --- 9. Text overlays for EN mode (Phase 1.5) ---
+   Replace baked-in raster labels with HTML <span> overlays.
+   Only mounted when lang === 'en' (see renderer.mountTextOverlays). */
+.text-overlay {
+  position: absolute;
+  font-family: monospace;
+  color: #a4d7aa;
+  text-shadow: 0 0 6px rgba(131, 189, 153, 0.18);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  text-align: center;
+  letter-spacing: 0.02em;
+}

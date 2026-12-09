@@ -6,7 +6,7 @@
 // overlays drawn by CSS on the controls — never whole-fragment brightening.
 
 import type { Bounds, SceneFile, SceneNode } from './types';
-import { MASKED_FACES, MASTER_ASSET, ROTOR_MASKED, deviceAsset } from './assets';
+import { MASKED_FACES, MASTER_ASSET, ROTOR_MASKED, TEXT_OVERLAYS, deviceAsset } from './assets';
 import { device } from './state';
 import { DEFAULT_DIRECTION } from '../data/demo';
 import { CONTACTS } from '../data/contacts';
@@ -17,6 +17,7 @@ import '../projects/screens';
 import { parseScene } from './parse';
 import sceneFile from './scene.json';
 import { isMuted, toggleMuted } from './sound';
+import { lang, t } from '../i18n';
 
 const REFERENCE_BOUNDS: Bounds = [0, 0, 3840, 2560];
 
@@ -722,5 +723,29 @@ export function mountScreenPanels(container: HTMLElement): void {
   device.registerElement('contact-view', contactView);
   device.registerElement('contact-title', contactTitle);
   device.registerElement('contact-result', contactResult);
+}
+
+/**
+ * Phase 1.5: mount text overlays for EN mode. In RU mode the master raster
+ * already has the correct labels baked in, so overlays are hidden. In EN
+ * mode, the -clean.png backgrounds replace the baked-in text and the
+ * <span> text shows the EN translation from the i18n catalog.
+ */
+export function mountTextOverlays(container: HTMLElement): void {
+  if (lang !== 'en') return; // RU: master raster has correct labels
+  
+  for (const ov of TEXT_OVERLAYS) {
+    const span = document.createElement('span');
+    span.className = 'text-overlay';
+    span.textContent = (t.scene as unknown as Record<string, string>)[ov.key] ?? '';
+    span.style.left = `${ov.left}cqw`;
+    span.style.top = `${ov.top}cqw`;
+    span.style.width = `${ov.width}cqw`;
+    span.style.height = `${ov.height}cqw`;
+    span.style.fontSize = `${ov.fontSize}cqw`;
+    span.style.backgroundImage = `url(${ov.bg})`;
+    span.setAttribute('aria-hidden', 'true');
+    container.append(span);
+  }
 }
 
