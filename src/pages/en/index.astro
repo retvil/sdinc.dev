@@ -1,0 +1,81 @@
+---
+// EN variant of the device page. Same components, English copy,
+// window.SDINC_LANG = 'en' set before the scene module loads.
+import '../../styles/global.css';
+import DeviceStage from '../../components/DeviceStage.astro';
+import Display from '../../components/Display.astro';
+import SectionButtons from '../../components/SectionButtons.astro';
+import RotaryKnob from '../../components/RotaryKnob.astro';
+
+const BASE = import.meta.env.BASE_URL;
+const MASTER_PNG = `${BASE}assets/device/SDINC_reference_4K_conservative.png`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="SDINC — personal system." />
+
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="Referrer-Policy" content="no-referrer" />
+    <title>SDINC / Personal System</title>
+    <link rel="canonical" href="https://sdinc.dev/en/" />
+    <link rel="alternate" hreflang="ru" href="https://sdinc.dev/" />
+    <link rel="alternate" hreflang="en" href="https://sdinc.dev/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://sdinc.dev/" />
+    <meta property="og:title" content="SDINC / Personal System" />
+    <meta property="og:description" content="SDINC — personal system. Retrofuturistic device: projects, contacts, directions." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sdinc.dev/en/" />
+    <meta property="og:image" content={MASTER_PNG} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={MASTER_PNG} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" as="image" href={MASTER_PNG} fetchpriority="high" type="image/png" />
+  </head>
+  <body>
+    <main id="main-content">
+      <a href="#main-content" class="skip-link">Skip to content</a>
+      <h1 class="sr-only">SDINC — personal system</h1>
+      <DeviceStage />
+      <Display />
+      <SectionButtons />
+      <RotaryKnob />
+      <p id="status" class="sr-only" role="status">Initial profile. Body rendered as a single layer.</p>
+    </main>
+
+    <script>
+      // Set language BEFORE the scene module loads — i18n/index.ts
+      // reads this on import.
+      window.SDINC_LANG = 'en';
+
+      import { device } from '../../scene/state';
+      import { initScrollReveal } from '../../scene/reveal';
+      import { playPageEntry, startAmbientHum, stopAmbientHum, isMuted, initRealSfx } from '../../scene/sound';
+
+      initRealSfx();
+
+      device.bindStatus(document.getElementById('status'));
+      device.init();
+      initScrollReveal();
+
+      if (!isMuted()) {
+        playPageEntry();
+        startAmbientHum();
+      }
+      const warmUp = () => {
+        if (isMuted()) return;
+        playPageEntry();
+        startAmbientHum();
+      };
+      window.addEventListener('pointerdown', warmUp, { once: true });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') stopAmbientHum();
+      });
+    </script>
+  </body>
+</html>

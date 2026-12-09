@@ -15,6 +15,7 @@ import {
 } from '../data/demo';
 import { PROJECTS, type ProjectInfo } from '../data/projects';
 import { CONTACTS } from '../data/contacts';
+import { t } from '../i18n';
 import {
   activateScreen,
   confirmActiveScreen,
@@ -171,7 +172,7 @@ export class DeviceState {
     if (this.liveDescEl) this.liveDescEl.textContent = info.description;
     this.syncLiveCard();
     if (mark) {
-      this.status(`Выбран ${info.title}. Данные демонстрационные.`);
+      this.status(t.status.selectedDirection(info.title));
       playScreenClick();
     }
   }
@@ -205,7 +206,7 @@ export class DeviceState {
       el.classList.toggle('selected', itemIndex === this.selectedContact);
       el.setAttribute('aria-pressed', String(itemIndex === this.selectedContact));
     }
-    this.status(`Выбран ${CONTACTS[this.selectedContact].channel}.`);
+    this.status(t.status.selectedContact(CONTACTS[this.selectedContact].channel));
     if (mark) playScreenClick();
   }
 
@@ -255,7 +256,7 @@ export class DeviceState {
       }
       await clipboard.writeText(contact.copyValue);
       if (requestSeq !== this.copyInFlight) return; // a newer request superseded this one
-      const message = `Скопировано: ${contact.copyValue}`;
+      const message = t.status.copied(contact.copyValue);
       if (resultEl) resultEl.textContent = message;
       this.status(message);
     } catch (error) {
@@ -264,10 +265,9 @@ export class DeviceState {
         console.warn('Clipboard write failed:', error);
       }
       const message =
-        `Не удалось скопировать. Выделите и скопируйте вручную — ` +
-        `${contact.valueNoun}: ${contact.copyValue}`;
+        t.status.copyFailed(contact.copyValue, contact.valueNoun);
       if (resultEl) resultEl.textContent = message;
-      this.status(`Копирование не выполнено: ${contact.copyValue}`);
+      this.status(t.status.copyNotDone(contact.copyValue));
     }
   }
 
@@ -292,11 +292,11 @@ export class DeviceState {
     if (previewTitle) previewTitle.textContent = project.title;
     if (previewDesc) previewDesc.textContent = project.shortDescription;
     if (previewKind) {
-      previewKind.textContent = 'НАПРАВЛЕНИЕ РАБОТ';
+      previewKind.textContent = t.scene.screenTitle;
     }
     // Each direction has a unique level-1 preview scene.
     this.previewSwitcher?.(project.screen);
-    this.status(`Проект выбран: ${project.title}.`);
+    this.status(t.status.projectSelected(project.title));
     if (mark) playScreenClick();
   }
 
@@ -315,7 +315,7 @@ export class DeviceState {
     const demoBack = this.elements.get('project-demo-back');
     if (title) title.textContent = project.title;
     if (kindNote) {
-      kindNote.textContent = 'НАПРАВЛЕНИЕ РАБОТ';
+      kindNote.textContent = t.scene.screenTitle;
     }
     // Description page.
     if (detail) {
@@ -364,7 +364,7 @@ export class DeviceState {
     playScreenClick();
     this.projectView = 'demo';
     this.updateProjectView();
-    this.status(`Демонстрация: ${PROJECTS[this.selectedProject].title}. Возврат — «К описанию».`);
+    this.status(t.status.demoOpened(PROJECTS[this.selectedProject].title));
     this.elements.get('project-demo-back')?.focus();
   }
 
@@ -373,7 +373,7 @@ export class DeviceState {
     playScreenClick();
     this.projectView = 'detail';
     this.updateProjectView();
-    this.status(`Описание: ${PROJECTS[this.selectedProject].title}.`);
+    this.status(t.status.detailOpened(PROJECTS[this.selectedProject].title));
     this.elements.get('project-demo-open')?.focus();
   }
 
@@ -382,7 +382,7 @@ export class DeviceState {
     this.projectView = 'detail';
     this.setMode('project');
     const project = PROJECTS[this.selectedProject];
-    this.status(`Открыт ${project.title}. Описание и демонстрация отдельно.`);
+    this.status(t.status.projectOpened(project.title));
     // Vault opening cue: synthesized rumble (no-op when muted / no Web Audio)
     // plus a brief shutter-reveal animation on the project screen. The class is
     // added AFTER the mode is visible so the shutter elements participate in
@@ -624,21 +624,21 @@ export class DeviceState {
     if (value === 'profile') {
       source === 'hardware' ? playButtonPress() : playScreenClick();
       this.setMode('profile');
-      this.status('Профиль. Выберите направление.');
+      this.status(t.status.sectionProfile());
     } else if (value === 'projects') {
       source === 'hardware' ? playButtonPress() : playScreenClick();
       this.setMode('projects');
-      this.status('Список проектов. Демонстрационные данные.');
+      this.status(t.status.sectionProjects());
     } else if (value === 'contact') {
       source === 'hardware' ? playButtonPress() : playScreenClick();
       this.setMode('contact');
-      this.status(`Связь. Выбран ${CONTACTS[this.selectedContact].channel}.`);
+      this.status(t.status.sectionContact(CONTACTS[this.selectedContact].channel));
     } else {
       if (import.meta.env.DEV) {
         console.warn(`Unknown section value: '${value}' — falling back to profile.`);
       }
       this.setMode('profile');
-      this.status('Профиль. Выберите направление.');
+      this.status(t.status.sectionProfile());
     }
   }
 

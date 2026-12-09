@@ -22,6 +22,15 @@ const MASTER_PNG = `${BASE}assets/device/SDINC_reference_4K_conservative.png`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="SDINC — персональная система." />
+
+    <!-- Security headers via meta (GitHub Pages does NOT honor _headers).
+         These enforce CSP + nosniff + referrer without a CDN front.
+         X-Frame-Options is NOT a valid meta equiv — that gap is documented
+         in public/_headers until Cloudflare/Caddy fronts the site. -->
+    <meta http-equiv="Content-Security-Policy"
+          content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="Referrer-Policy" content="no-referrer" />
     <title>SDINC / Personal System</title>
     <link rel="canonical" href="https://sdinc.dev/" />
     <meta property="og:title" content="SDINC / Personal System" />
@@ -53,6 +62,10 @@ const MASTER_PNG = `${BASE}assets/device/SDINC_reference_4K_conservative.png`;
     </main>
 
     <script>
+      // Set language BEFORE the scene module loads — i18n/index.ts
+      // reads this on import.
+      window.SDINC_LANG = 'ru';
+
       // Runs after all component scripts (document order): controls are
       // mounted, overlays registered — safe to bind and init.
       import { device } from '../scene/state';

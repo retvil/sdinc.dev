@@ -115,7 +115,8 @@ export function initRealSfx(): void {
         /* sample absent — synth stays active for this cue */
       }
     }),
-  ).catch(() => {});
+  ) as unknown as Promise<void> ;
+  void sampleLoadPromise.catch(() => {});
 }
 
 function playSample(ctx: AudioContext, key: string, gain: number = 0.9): boolean {
